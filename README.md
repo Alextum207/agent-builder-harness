@@ -2,8 +2,6 @@
 
 Ein Claude-Code-Skill, der LLM-Agenten nach festem Ablauf baut, prüft und aus jedem Projekt lernt. Dazu ein zentrales Guardrails-Paket, ein Company Brain für Firmenwissen und vier damit gebaute Agenten.
 
-**Produkt:** Mit diesem Harness entsteht eyecraft, ein Werkzeug gegen den Wissensverlust im Handwerk. Es liegt im eigenen Repo (privat). Der Harness liefert dafür Guardrails, Company Brain und die Bauweise für Agenten. Was eyecraft hier braucht, steht in [`HANDOFF.md`](HANDOFF.md).
-
 Ohne Harness legt Claude bei jedem Agenten frei los: ohne feste Struktur, ohne Evals und oft mit veralteten APIs aus dem Gedächtnis. `build-agent` gibt dafür eine Checkliste vor. Erkenntnisse aus einem Projekt gehen nach Freigabe in ein Ledger und stehen dem nächsten Build zur Verfügung.
 
 Die Dokumentation ist auf Deutsch. Hinweise für Coding-Agenten: [`AGENTS.md`](AGENTS.md).
@@ -22,8 +20,7 @@ Die Dokumentation ist auf Deutsch. Hinweise für Coding-Agenten: [`AGENTS.md`](A
 | [`test-finance-agent/`](test-finance-agent/RETRO.md) | Synthetisches ERP (SQLite, P2P-Event-Log), Recherche-Agent mit Kontext-Evals, Rechnungs-Workflow mit Node-Report, Memory, Mehrtages-Scaffold | erfundene Daten |
 | [`test-rag-agent/`](test-rag-agent/RETRO.md) | Agentic/Adaptive RAG über ein Company-Brain-Bundle mit Ausgang „Mensch“ | erfundene Dokumente |
 | [`packages/mail-connector/`](packages/mail-connector/mail_ocel.py) | Postfach (.eml oder IMAP, read-only) → OCEL 2.0, pseudonymisiert | Code-Test grün |
-| [`HANDOFF.md`](HANDOFF.md) | Übergabe: was das Produkt vom Harness braucht, Merge-Reihenfolge | aktuell |
-| [`SPEC-open-process-intelligence.md`](SPEC-open-process-intelligence.md) | Frühere Richtung: Kanäle → OCEL 2.0 → Prozess-Erkennung → Kandidaten → Agenten | ruht |
+| [`SPEC-open-process-intelligence.md`](SPEC-open-process-intelligence.md) | Richtung: Kanäle → OCEL 2.0 → Prozess-Erkennung → Kandidaten → Agenten | Entwurf |
 | [`SPEC-firmen-agent.md`](SPEC-firmen-agent.md) | Agenten-Seite: lernt Firmenprozesse und verdient sich Autonomie (124 Anforderungen) | Entwurf |
 | [`ANALYSE-ki-vs-algorithmus.md`](ANALYSE-ki-vs-algorithmus.md) | Wo braucht das Produkt KI, wo reicht Code? Mit [Nachrechnung](ANALYSE-ki-vs-algorithmus-nachrechnung.py) | Analyse |
 
@@ -106,9 +103,19 @@ Firmendokumente einlesen: `cd company-brain && uv run python ingest.py <ordner> 
 
 ## Roadmap
 
-Die Produkt-Roadmap liegt im Repo eyecraft. Für den Harness gilt: PRs #17, #26 und #27 in dieser Reihenfolge mergen, danach Company Brain und RAG als wiederverwendbare Pakete bereitstellen, siehe [`HANDOFF.md`](HANDOFF.md). Es gibt noch keine LICENSE-Datei, bis dahin gilt „alle Rechte vorbehalten“.
+Die nächsten Schritte stehen als [GitHub-Issues](https://github.com/Alextum207/agent-builder-harness/issues), sortiert nach `prio:P1` (jetzt), `prio:P2` (beim ersten echten Firmenprozess) und `prio:P3` (ab mehreren Agenten):
 
-Harness-Arbeiten stehen als [GitHub-Issues](https://github.com/Alextum207/agent-builder-harness/issues), sortiert nach Labels `prio:P1` (jetzt), `prio:P2` (beim ersten echten Firmenprozess) und `prio:P3` (ab mehreren Agenten). Die Issues #1–#9 sind in PR #17 umgesetzt, die Folgearbeiten stehen in #10–#16. Grundlage ist der Abgleich mit Anthropic, OpenAI, Google ADK, LangChain, SAP und der Celonis-Fallstudie, siehe [`sources.md`](setup-entwurf/build-agent/references/sources.md).
+- **P1:** Alle Evals einmal über die API mit nativer Tool-Use gegenprüfen (#10). Die Erkenntnisse aus der Inbox freigeben und ins Ledger übernehmen (#11).
+- **P2:** Eine zweite Guardrail-Schicht gegen semantische Injection und PII ohne festes Muster (#12). Node-Evals mit k und Streuung in der Kontierung (#13). Company Brain mit Live-Konnektoren, Postfach zuerst, und Rechten pro Dokument (#14).
+- **P3:** Branch-Schutz, Guardrails automatisch nachjustieren, LLM-Judge kalibrieren (#16).
+
+Die Issues #1–#9 sind in PR #17 umgesetzt. Grundlage ist der Abgleich mit Anthropic, OpenAI, Google ADK, LangChain, SAP und der Celonis-Fallstudie, siehe [`sources.md`](setup-entwurf/build-agent/references/sources.md).
+
+### Richtung
+
+Langfristig soll aus dem Harness eine durchgehende Kette werden: Kanäle wie Postfach, Dokumente und ERP → Event-Logs in OCEL 2.0 → Prozess-Erkennung → Kandidaten für Automatisierung → gebaute und geprüfte Agenten, die sich ihre Autonomie erst im Backtest und Schattenmodus verdienen. Erste Glieder gibt es schon: den Mail-Konnektor, den P2P-Event-Log im Test-ERP und den Event-Log-Export der Traces. Den Entwurf beschreiben [`SPEC-open-process-intelligence.md`](SPEC-open-process-intelligence.md) und [`SPEC-firmen-agent.md`](SPEC-firmen-agent.md).
+
+Es gibt noch keine LICENSE-Datei, bis dahin gilt „alle Rechte vorbehalten“.
 
 ## Nicht im Repo
 

@@ -3,9 +3,7 @@
 Anleitung für Coding-Agenten (Claude Code, Codex, Cursor) in diesem Repo. Dokumentation und Kommentare sind auf Deutsch.
 
 ## Worum es geht
-Zwei Ebenen in einem Repo:
-1. **Harness** (fertig, mit Evals belegt): `build-agent`-Skill, zentrales Guardrails-Paket, Company Brain, vier Testagenten.
-2. **Produkt:** liegt im eigenen, privaten Repo [eyecraft](https://github.com/Alextum207/eyecraft) (Wissen von der Baustelle für Handwerksbetriebe). eyecraft nutzt Guardrails und Company Brain von hier. Was eyecraft vom Harness braucht: [`HANDOFF.md`](HANDOFF.md). Die frühere Process-Intelligence-Spec ruht.
+**Harness** (fertig, mit Evals belegt): `build-agent`-Skill, zentrales Guardrails-Paket, Company Brain, vier Testagenten. Nächste Schritte und Richtung: Roadmap im [`README.md`](README.md).
 
 ## Struktur
 | Pfad | Inhalt |
@@ -40,7 +38,7 @@ Modell-Evals: Es gibt keinen gültigen API-Key. Läufe gehen über die Claude-Co
 - **Fertig heißt gelaufen:** Tests oder Evals ausführen und das Ergebnis zeigen. Ein Lauf ohne Model-Calls ist ungültig, nicht bestanden.
 - **Nur erfundene Daten:** in Tests, Evals und Fixtures; keine echten Personen- oder Kundendaten.
 - **Mitarbeiterdaten:** Bewertet wird der Agent, der Prozess oder das Gerät, nie einzelne Beschäftigte (§87 BetrVG, DSGVO). Kein Endpunkt und kein Report liefert Zahlen pro Person.
-- **Aufnahmen (Kamera, Ton):** nur zur Wissensweitergabe, nie zur Leistungskontrolle. Start und Stopp nur durch die aufnehmende Person. Alle Anwesenden und der Kunde wissen Bescheid und willigen ein. Gibt es einen Betriebsrat, nur mit Betriebsvereinbarung. Smalltalk- und Kunden-Abschnitte werden nach der Transkription gelöscht (§201 StGB). Das Rohvideo wird nach der Verarbeitung gelöscht, bis auf die Ausschnitte, die eine Anleitung braucht. Gesichter werden unkenntlich gemacht. Keine versteckten, fest montierten oder dauerhaft laufenden Kameras. Videos und Ton kommen nie ins Repo. Details: Spec im Repo eyecraft, Abschnitt 10.
+- **Aufnahmen (Kamera, Ton):** nur zur Wissensweitergabe, nie zur Leistungskontrolle. Start und Stopp nur durch die aufnehmende Person. Alle Anwesenden und der Kunde wissen Bescheid und willigen ein. Gibt es einen Betriebsrat, nur mit Betriebsvereinbarung. Smalltalk- und Kunden-Abschnitte werden nach der Transkription gelöscht (§201 StGB). Das Rohvideo wird nach der Verarbeitung gelöscht, bis auf die Ausschnitte, die eine Anleitung braucht. Gesichter werden unkenntlich gemacht. Keine versteckten, fest montierten oder dauerhaft laufenden Kameras. Videos und Ton kommen nie ins Repo.
 - **Lizenzen:** Vor jeder neuen Abhängigkeit die Lizenz im Repo prüfen (LICENSE-Datei, nicht Blogposts). Keine source-available-Lizenzen (ELv2, BSL, SSPL) im Produktkern.
 - **Öffentliches Repo:** Nichts aus lokalen Ausschlüssen (`.git/info/exclude`) committen. Keine Secrets, `.env`, Logs, Traces, `workspace/`.
 - **Marken:** Fremde Produktnamen nur als Vergleich, nie im eigenen Produktnamen.
