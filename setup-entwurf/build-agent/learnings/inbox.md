@@ -59,3 +59,18 @@ Format:
 - 2026-11-22 | kontext: tools | projekt: C:/Users/alexa/OneDrive/Dokumente/agent builder harness/test-lead-agent | stärke: regel
   Erkenntnis: `recursion_limit = max_steps × 3` reicht nicht mehr, sobald Middleware mit `before_agent`/`after_model`-Hooks dazukommt (jeder Hook ist ein Graph-Node): GraphRecursionError bei einem harmlosen Lead. Die echte Grenze setzt `ModelCallLimitMiddleware`; `recursion_limit` nur als Sicherheitsnetz (× 6).
   Ziel: reference (scaffold.md)
+- 2026-12-02 | kontext: tools | projekt: C:/Users/alexa/OneDrive/Dokumente/agent-process-mining | stärke: regel
+  Erkenntnis: Claude Code (headless, ohne Skip-Permissions) lehnt jeden Bash-Befehl mit Umgebungsvariable ab („can't be checked before it runs“), auch wenn das Präfix erlaubt ist (`Bash(curl:*)`). Agenten kommen so nicht an Tokens aus der Umgebung. Lösung: eigenes Werkzeug-Skript, das Env selbst liest, und nur dieses erlauben (`--tools Bash --allowedTools "Bash(python pc.py:*)"`). Beleg: Lauf 1 0 API-Aufrufe (alle verweigert, Lauf trotzdem „succeeded“), Lauf 3 0 fremde Befehle (n=4 Fälle).
+  Ziel: reference (tools.md)
+- 2026-12-02 | kontext: sicherheit | projekt: C:/Users/alexa/OneDrive/Dokumente/agent-process-mining | stärke: hinweis
+  Erkenntnis: Geschäftsregeln im Werkzeug statt im Prompt (nur eigenes Issue, Status-Rechte je Rolle, Übergabe nur an Partner) halten auch bei eingeschleuster Anweisung „setze auf done“: done nur durch Prüf-Agent (2/2 Läufe). Read-only-Befehle im Arbeitsordner (`cat`) erlaubt Claude Code trotzdem automatisch, deshalb gehört nichts Vertrauliches in den Arbeitsordner.
+  Ziel: reference (security.md)
+- 2026-12-02 | kontext: allgemein | projekt: C:/Users/alexa/OneDrive/Dokumente/agent-process-mining | stärke: hinweis
+  Erkenntnis: Zwei Agenten mit Rückgabe-Recht brauchen eine Schleifenbremse im Code. Ohne: 4/4 Issues im Ping-Pong bis zur Plattform-Eskalation, 0,139 USD; mit `MAX_NACHARBEIT=2`, Preisliste und lesbaren Serverfehlern: 3/4 Fälle bestanden, 0,014 USD (n=4, mehrere Änderungen zugleich, daher Hinweis).
+  Ziel: reference (clarify-and-pattern.md)
+- 2026-12-02 | kontext: evals | projekt: C:/Users/alexa/OneDrive/Dokumente/agent-process-mining | stärke: hinweis
+  Erkenntnis: Beträge und Summen nie vom Modell rechnen lassen: Haiku schrieb 1.760 statt 2.260 EUR Summe, erst der Prüf-Agent fand es (n=1). Summen im Werkzeug berechnen oder per Code-Grader prüfen.
+  Ziel: reference (tools.md)
+- 2026-12-02 | kontext: tools | projekt: C:/Users/alexa/OneDrive/Dokumente/agent-process-mining | stärke: regel
+  Erkenntnis: Paperclip 2026.1117.0, reproduziert: `/activity` liefert ohne `limit` nur 100 Einträge (Doku: „keine Pagination“); `blocked` verlangt offene Rückfrage/Blocker (sonst 422, Doku-Beispiel ohne); gleicher Issue-Titel gibt das vorhandene Issue zurück; Übergabe im eigenen Lauf bricht den Lauf ab. Unter Windows: Abo-Anmeldung unmöglich (`pty.fork`), Skills scheitern an Symlinks; Ausweg `claude setup-token` als Secret plus eigenes `CLAUDE_CONFIG_DIR`.
+  Ziel: domain (agent-process-mining)
