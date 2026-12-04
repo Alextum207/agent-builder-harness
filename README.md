@@ -2,8 +2,6 @@
 
 Ein Claude-Code-Skill, der LLM-Agenten nach festem Ablauf baut, prüft und aus jedem Projekt lernt. Dazu ein zentrales Guardrails-Paket, ein Company Brain für Firmenwissen und vier damit gebaute Agenten.
 
-**Produkt:** Mit diesem Harness entsteht eyecraft, ein Werkzeug gegen den Wissensverlust im Handwerk. Es liegt im eigenen Repo (privat). Der Harness liefert dafür Guardrails, Company Brain und die Bauweise für Agenten. Was eyecraft hier braucht, steht in [`HANDOFF.md`](HANDOFF.md).
-
 Ohne Harness legt Claude bei jedem Agenten frei los: ohne feste Struktur, ohne Evals und oft mit veralteten APIs aus dem Gedächtnis. `build-agent` gibt dafür eine Checkliste vor. Erkenntnisse aus einem Projekt gehen nach Freigabe in ein Ledger und stehen dem nächsten Build zur Verfügung.
 
 Die Dokumentation ist auf Deutsch. Hinweise für Coding-Agenten: [`AGENTS.md`](AGENTS.md).
@@ -106,7 +104,7 @@ Firmendokumente einlesen: `cd company-brain && uv run python ingest.py <ordner> 
 
 ## Roadmap
 
-Die Produkt-Roadmap liegt im Repo eyecraft. Für den Harness gilt: PRs #17, #26 und #27 in dieser Reihenfolge mergen, danach Company Brain und RAG als wiederverwendbare Pakete bereitstellen, siehe [`HANDOFF.md`](HANDOFF.md). Es gibt noch keine LICENSE-Datei, bis dahin gilt „alle Rechte vorbehalten“.
+Nächste Schritte für den Harness stehen in [`HANDOFF.md`](HANDOFF.md). Es gibt noch keine LICENSE-Datei, bis dahin gilt „alle Rechte vorbehalten“.
 
 Harness-Arbeiten stehen als [GitHub-Issues](https://github.com/Alextum207/agent-builder-harness/issues), sortiert nach Labels `prio:P1` (jetzt), `prio:P2` (beim ersten echten Firmenprozess) und `prio:P3` (ab mehreren Agenten). Die Issues #1–#9 sind in PR #17 umgesetzt, die Folgearbeiten stehen in #10–#16. Grundlage ist der Abgleich mit Anthropic, OpenAI, Google ADK, LangChain, SAP und der Celonis-Fallstudie, siehe [`sources.md`](setup-entwurf/build-agent/references/sources.md).
 
