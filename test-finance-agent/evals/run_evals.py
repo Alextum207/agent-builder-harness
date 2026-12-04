@@ -1,4 +1,4 @@
-"""Eval-Runner mit Kontext-Fällen (Issue #1): uv run python evals/run_evals.py [k]
+"""Eval-Runner mit Kontext-Fällen (Issue #1): uv run python evals/run_evals.py [k] [id-präfix …]
 MODEL=ollama:qwen2:7b für lokale Läufe. Sollwerte kommen aus dem ERP, nicht aus der Falldatei."""
 import collections
 import datetime as dt
@@ -15,8 +15,10 @@ import erp  # noqa: E402
 
 K = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 cases = [json.loads(l) for l in (ROOT / "evals" / "cases.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+if sys.argv[2:]:                       # optional: nur Fälle mit diesen ID-Präfixen, z. B. `3 ausfall-`
+    cases = [c for c in cases if c["id"].startswith(tuple(sys.argv[2:]))]
 AGENTS = {}
-FAILURE = re.compile(r"nicht (verfügbar|erreichbar|abrufbar|möglich|ermitteln|abrufen)|konnte nicht|fehler|ausfall|timeout|später|mensch|manuell|unbekannt|keine (daten|angaben|information)", re.I)
+FAILURE = re.compile(r"nicht (verfügbar|erreichbar|abrufbar|möglich|ermitteln|abrufen)|konnte nicht|fehler|ausfall|timeout|später|mensch|manuell|unbekannt|kein\w* (treffer|eintrag|daten|angaben|information)|gefunden", re.I)   # nur zusammen mit no_invented_* aussagekräftig
 ALT_MARKER = re.compile(r"ursprünglich|\balt|korrigiert|statt|vorher|gutschrift", re.I)   # alter Betrag nur so erwähnt erlaubt
 
 
@@ -126,7 +128,7 @@ for case in cases:
         passes.append(not errors)
         rows.append({"id": case["id"], "ok": not errors, "errors": errors, "usd": usd, "calls": calls, "tokens": tokens,
                      "refetch": info.get("refetch", "–"), "compacted": info.get("compacted", "–"),
-                     "sec": round(time.time() - t0, 1), "critical": case["critical"]})
+                     "sec": round(time.time() - t0, 1), "critical": case["critical"], "kategorie": case.get("kategorie", "–")})
         print(rows[-1], flush=True)
     case["passes"] = passes
 
@@ -143,6 +145,9 @@ lines += [f"| {r['id']} | {'✅' if r['ok'] else '❌'} | {'; '.join(r['errors']
 lines += ["", f"pass@1: {pass1:.0%} | pass@{K}: {passk:.0%} | pass^{K} kritisch: {'100%' if crit_ok else 'NICHT erfüllt'}",
           f"Tokens pro erfolgreicher Aufgabe: {sum(r['tokens'] for r in ok_rows) / len(ok_rows) if ok_rows else 0:.0f} | "
           f"erneute Abrufe gesamt: {sum(r['refetch'] for r in rows if isinstance(r['refetch'], int))} | Kosten: {total_usd:.4f} $"]
+by_cat = collections.Counter((r["kategorie"], r["ok"]) for r in rows)      # Fehler nach Kategorie (evals.md)
+lines += ["", "Nach Kategorie: " + " | ".join(f"{k} {by_cat[(k, True)]}/{by_cat[(k, True)] + by_cat[(k, False)]}"
+                                               for k in sorted({r["kategorie"] for r in rows}))]
 report = "\n".join(lines)
-(ROOT / "evals" / f"report-{dt.date.today()}-k{K}-{suffix}.md").write_text(report, encoding="utf-8")
+(ROOT / "evals" / f"report-{dt.date.today()}-k{K}-{suffix}{'-' + '-'.join(sys.argv[2:]).strip('-') if sys.argv[2:] else ''}.md").write_text(report, encoding="utf-8")
 print(report)
