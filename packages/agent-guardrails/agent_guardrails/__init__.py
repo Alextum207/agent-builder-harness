@@ -18,7 +18,7 @@ from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.messages import ToolMessage
 from langgraph.types import Command
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 POLICY_FILE = Path(__file__).with_name("policy.json")
 
 
@@ -86,6 +86,15 @@ def load_policy(path: Path | str | None = None) -> Policy:
         block_approval_tools_when_tainted=raw["block_approval_tools_when_tainted"],
         max_calls_per_tool_per_run=raw["max_calls_per_tool_per_run"],
     )
+
+
+def cost_usd(msg, price_usd_per_mtok: dict) -> float:
+    """Kosten eines Model-Calls. Meldet der Anbieter selbst Kosten (claude-cli: response_metadata.cost_usd), gelten die;
+    sonst Tokens × Preis aus config.md. Eine Funktion für Tracing und Eval-Reports, damit beide dasselbe zeigen."""
+    if (c := (getattr(msg, "response_metadata", None) or {}).get("cost_usd")) is not None:
+        return float(c)
+    u = getattr(msg, "usage_metadata", None) or {}
+    return (u.get("input_tokens", 0) * price_usd_per_mtok["input"] + u.get("output_tokens", 0) * price_usd_per_mtok["output"]) / 1e6
 
 
 def _text(content: Any) -> str:

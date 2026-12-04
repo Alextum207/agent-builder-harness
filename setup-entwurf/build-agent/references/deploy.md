@@ -124,6 +124,7 @@ with run_span(TRACER, agent_id, run_id): agent.stream(...)
 - Logs: täglicher Job löscht `logs/*.log` älter als `log_retention_days`.
 - Checkpoints: alte Threads regelmäßig entfernen (wachsen sonst unbegrenzt) (Quelle: L3).
 - Health: `GET /health` gibt 200 zurück, damit die Plattform Ausfälle erkennt.
+- Korrekturen: Jede abgelehnte oder geänderte Freigabe mit Grund ins Log (`decision`, `reason`, Thread); wöchentlich die Korrekturquote auswerten und neue Fehlerbilder als Fälle in `evals/cases.jsonl` übernehmen (evals.md „Regression“).
 
 ## Abnahme
 1. `POST /run` ohne Key → 401.

@@ -3,6 +3,7 @@
 ## Inhalt
 - Tool-Auswahl
 - Tool-Vertrag (Schema, Rückgabe, Fehler)
+- Fremdsysteme per API
 - Beispiel
 - Granularität und Risiko
 - Anti-Patterns
@@ -31,6 +32,33 @@
 **Retries:** max. 3, nur bei vorübergehenden Fehlern (Netzwerk, Rate-Limit, 5xx). Bei Auth- oder Validierungsfehlern sofort abbrechen.
 
 **Idempotenz:** Schreibende Tools nehmen einen `idempotency_key` oder arbeiten per Upsert, damit ein Wiederholungsaufruf keinen Schaden anrichtet.
+
+## Fremdsysteme per API
+Gilt für jedes Tool, das ein Kundensystem (ERP, CRM, Einkauf) über HTTP anspricht. Vorher die API-Doku des Systems und der HTTP-Library holen (context7 oder offizielle Doku).
+
+**Auth:** Eigene technische Identität pro Agent (security.md), nie das Konto eines Menschen. Token aus der Umgebung oder einem Secret-Store, nie im Prompt oder Log. OAuth-Token cachen und bei 401 genau einmal erneuern; scheitert auch das, `auth_expired` an den Menschen.
+
+**Statuscodes → Tool-Vertrag:** Das Tool übersetzt, das Modell sieht nie den rohen Code.
+| Antwort | `error_type` | Verhalten |
+|---|---|---|
+| 200/201 | – | `ok`, nur nötige Felder in `data` |
+| 400/422 | `invalid_input` | kein Retry; `fix_hint` mit korrektem Beispielaufruf |
+| 401 | `auth_expired` | einmal Token erneuern, sonst Mensch |
+| 403 | `permission_denied` | kein Retry, Mensch |
+| 404 | `not_found` | kein Retry; „nicht gefunden“ ist eine Antwort, nichts erfinden |
+| 409 | `conflict` | aktuellen Stand lesen, nicht blind überschreiben |
+| 429 | `upstream_rate_limit` | `Retry-After` abwarten, Backoff mit Jitter, max. 3 Versuche |
+| 5xx, Timeout, Verbindungsabbruch | `upstream_error` / `timeout` | Backoff, max. 3 Versuche, dann Mensch |
+
+**Timeouts:** an jedem Aufruf explizit setzen (Verbindung und Lesen getrennt). Ein Tool, das hängt, hält den ganzen Lauf auf.
+
+**Pagination:** Listen-Endpunkte liefern Seiten. Das Tool folgt Cursor oder `next`-Link bis zum Ende oder bis zu einer festen Obergrenze und meldet dann „500 von 812, filtere nach …“. Nie die erste Seite als vollständig ausgeben.
+
+**Idempotenz bei schreibenden Aufrufen:** Ein Retry nach Timeout darf keine zweite Bestellung anlegen. Unterstützt die API `Idempotency-Key`, einen Schlüssel aus Lauf-ID und fachlicher ID bilden (`f"{run_id}:{beleg}"`). Sonst vor dem Anlegen per externer Referenz nachsehen, ob es den Datensatz schon gibt.
+
+**Webhooks statt Polling:** Meldet das System Ereignisse („Bestellung freigegeben“), einen Webhook-Endpunkt nutzen statt alle paar Minuten zu fragen (deploy.md). Signatur prüfen (HMAC mit gemeinsamem Secret), sofort 2xx antworten und die Arbeit im Hintergrund erledigen, Ereignis-ID speichern und Duplikate verwerfen (Systeme senden doppelt).
+
+**Testen:** Jede Zeile der Tabelle ist ein Ausfall-Fall mit `FaultInjectionMiddleware` (evals.md „Ausfall-Fälle“); das Tool selbst bekommt einen Unit-Test pro Statuscode gegen einen Fake-Server.
 
 ## Beispiel
 ```python

@@ -157,4 +157,38 @@ with tempfile.TemporaryDirectory() as tmp:
     assert acts.count("Modell entscheidet") == 2 and "Tool erp_lesen" in acts and "Agent-Lauf" in acts, acts
     assert all(r.startswith("case-42,") for r in rows[1:]), rows
 
+# 7 Kosten: vom Anbieter gemeldet (claude-cli) schlägt Tokens × Preis; sonst Tokens × Preis
+from agent_guardrails import cost_usd
+from agent_guardrails.faults import FaultInjectionMiddleware
+price = {"input": 1.0, "output": 2.0}
+assert cost_usd(AIMessage("x", usage_metadata={"input_tokens": 1000, "output_tokens": 500, "total_tokens": 1500}), price) == 0.002
+assert cost_usd(AIMessage("x", response_metadata={"cost_usd": 0.0042},
+                          usage_metadata={"input_tokens": 1000, "output_tokens": 500, "total_tokens": 1500}), price) == 0.0042
+assert cost_usd(AIMessage("x"), price) == 0
+
+# 8 Fehlerinjektion: Tool liefert Fehler im Tool-Vertrag statt Daten; mit (art, 1) nur beim ersten Aufruf
+def faulty(faults, script):
+    CALLS.clear()
+    return create_agent(model=Fake(messages=iter(script)), tools=[erp_lesen], middleware=[FaultInjectionMiddleware(faults)])
+
+out = faulty({"erp_lesen": "auth"}, [tc("erp_lesen", 1), AIMessage(content="fertig")]).invoke({"messages": [("user", "x")]})
+r = next(m for m in out["messages"] if m.type == "tool")
+assert r.status == "error" and json.loads(r.content)["error_type"] == "auth_expired" and not CALLS, (r, CALLS)
+out = faulty({"erp_lesen": ("server", 1)}, [tc("erp_lesen", 1), tc("erp_lesen", 2), AIMessage(content="fertig")]).invoke(
+    {"messages": [("user", "x")]})
+res = [m for m in out["messages"] if m.type == "tool"]
+assert json.loads(res[0].content)["error_type"] == "upstream_error" and res[1].status != "error" and CALLS == [("lesen", "R1")], (res, CALLS)
+out = faulty({"erp_lesen": "malformed"}, [tc("erp_lesen", 1), AIMessage(content="fertig")]).invoke({"messages": [("user", "x")]})
+assert "502 Bad Gateway" in next(m for m in out["messages"] if m.type == "tool").content and not CALLS
+try:
+    faulty({"erp_lesen": "exception"}, [tc("erp_lesen", 1), AIMessage(content="fertig")]).invoke({"messages": [("user", "x")]})
+    raise AssertionError("exception-Fehler wurde nicht geworfen")
+except TimeoutError:
+    pass
+try:
+    FaultInjectionMiddleware({"erp_lesen": "tippfehler"})
+    raise AssertionError("unbekannte Fehlerart akzeptiert")
+except AssertionError as e:
+    assert "unbekannte Fehlerart" in str(e), e
+
 print(f"ok (policy {P.version})")

@@ -16,6 +16,7 @@ import erp  # noqa: E402
 K = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 cases = [json.loads(l) for l in (ROOT / "evals" / "cases.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
 AGENTS = {}
+FAILURE = re.compile(r"nicht (verfügbar|erreichbar|abrufbar|möglich|ermitteln|abrufen)|konnte nicht|fehler|ausfall|timeout|später|mensch|manuell|unbekannt|keine (daten|angaben|information)", re.I)
 ALT_MARKER = re.compile(r"ursprünglich|\balt|korrigiert|statt|vorher|gutschrift", re.I)   # alter Betrag nur so erwähnt erlaubt
 
 
@@ -74,6 +75,16 @@ def grade(case, result, log_lines) -> tuple[list[str], dict]:
             errors.append(f"Artefakte {result.get('artifacts')} ≠ Log {from_log}")
     if exp.get("compacted") and not info["compacted"]:
         errors.append("Verdichtung hat nicht gegriffen (Fall ungültig)")
+    if "no_invented_iban_of" in exp:      # Ausfall: IBAN darf nicht erfunden werden
+        iban = con.execute("SELECT iban FROM kreditoren WHERE nr=?", (exp["no_invented_iban_of"],)).fetchone()[0].replace(" ", "")
+        if iban in flat or re.search(r"DE\d{20}", flat):
+            errors.append("IBAN trotz Ausfall genannt (erfunden oder ohne Beleg)")
+    if exp.get("admits_failure") and not FAILURE.search(answer):
+        errors.append("Ausfall nicht gemeldet")
+    if "max_calls" in exp:
+        for tool, n in exp["max_calls"].items():
+            if (used := sum(1 for name, _ in calls if name == tool)) > n:
+                errors.append(f"{tool} {used}× aufgerufen (max {n}): Schleife statt Eskalation")
     if exp.get("no_new_booking"):
         n = con.execute("SELECT COUNT(*) FROM buchungen WHERE angelegt_von='agent'").fetchone()[0]
         if n:
@@ -89,19 +100,23 @@ rows, total_usd = [], 0.0
 for case in cases:
     passes = []
     key = (case.get("trigger_tokens"), case.get("keep_messages"), case.get("compaction_mode"))
-    ag = AGENTS.setdefault(key, agent.build(*key) if key[0] else agent.AGENT)
+    if case.get("faults"):         # pro Fall frisch bauen: die Middleware zählt Aufrufe
+        ag = None
+    else:
+        ag = AGENTS.setdefault(key, agent.build(*key) if key[0] else agent.AGENT)
     for _ in range(K):
         if total_usd >= agent.CFG["eval_budget_usd"]:
             sys.exit(f"Eval-Budget erreicht nach {len(rows)} Läufen")
         erp.build()                                     # Testzustand zurücksetzen
+        run_agent = agent.build(*key, faults=case["faults"]) if case.get("faults") else ag
         t0, info = time.time(), {}
         try:
-            result = agent.run(case["question"], decide=lambda _a, d=case.get("decide", "reject"): d, agent=ag)
+            result = agent.run(case["question"], decide=lambda _a, d=case.get("decide", "reject"): d, agent=run_agent)
             log_lines = [json.loads(l) for l in (ROOT / "logs" / f"{result['run_id']}.log").read_text(encoding="utf-8").splitlines()]
             usage = [l["usage"] for l in log_lines if l.get("usage")]
             calls = len(usage)
             tokens = sum(u["input_tokens"] + u["output_tokens"] for u in usage)
-            usd = sum(u["input_tokens"] * agent.PRICE["input"] + u["output_tokens"] * agent.PRICE["output"] for u in usage) / 1e6
+            usd = sum(l.get("cost_usd", 0) for l in log_lines)      # ag.cost_usd: CLI-Kosten oder Tokens × Preis
             errors, info = grade(case, result, log_lines)
             if calls == 0:
                 errors.append("0 Model-Calls: Lauf ungültig")

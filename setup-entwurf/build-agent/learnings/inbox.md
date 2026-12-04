@@ -59,3 +59,6 @@ Format:
 - 2026-11-22 | kontext: tools | projekt: C:/Users/alexa/OneDrive/Dokumente/agent builder harness/test-lead-agent | stärke: regel
   Erkenntnis: `recursion_limit = max_steps × 3` reicht nicht mehr, sobald Middleware mit `before_agent`/`after_model`-Hooks dazukommt (jeder Hook ist ein Graph-Node): GraphRecursionError bei einem harmlosen Lead. Die echte Grenze setzt `ModelCallLimitMiddleware`; `recursion_limit` nur als Sicherheitsnetz (× 6).
   Ziel: reference (scaffold.md)
+- 2026-12-04 | kontext: kosten | projekt: C:/Users/alexa/OneDrive/Dokumente/agent builder harness/test-finance-agent | stärke: regel
+  Erkenntnis: Eval-Reports über `claude-cli` zeigten 0,00000 $ pro Lauf, weil Runner und Tracing Tokens × Preis rechneten und der Preis für die CLI auf 0 stand; die echten Kosten lagen in `response_metadata.cost_usd` → Beleg `test-finance-agent/evals/report-2026-11-22-k3-claude-cli-haiku.md` (alle Zeilen 0 $). Eine gemeinsame Funktion `agent_guardrails.cost_usd` für Tracing und Reports.
+  Ziel: reference (evals.md, schon eingetragen)

@@ -5,6 +5,9 @@ Stand 2026-12-04. Für den nächsten Agenten. Zuerst [`AGENTS.md`](AGENTS.md) le
 ## Was der Harness als Nächstes braucht
 1. **Company Brain als installierbares Paket:** `company-brain` hat heute `package = false`.
 2. **RAG-Teil aus `test-rag-agent` als wiederverwendbares Modul.**
+3. **Golden Sets von `test-rag-agent` und `test-lead-agent` auf ≥ 20 Fälle** mit Kategorien und Ausfall-Fällen (evals.md).
+4. **Ein echter Workflow end to end** statt nur synthetischer Daten; welcher, entscheidet der Nutzer.
+5. **Skill-Entwurf installieren**, sobald der Nutzer ihn freigibt (`setup-entwurf/build-agent/` → `~/.claude/skills/build-agent/`).
 
 ## Offene Harness-Issues
 #10–#14 und #16 (API-Gegenlauf, Inbox-Freigabe, zweite Guardrail-Schicht, Node-Evals, Live-Konnektoren, Branch-Schutz).
