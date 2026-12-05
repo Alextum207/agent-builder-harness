@@ -7,7 +7,9 @@ Stand 2026-12-04. Für den nächsten Agenten. Zuerst [`AGENTS.md`](AGENTS.md) le
 2. **RAG-Teil aus `test-rag-agent` als wiederverwendbares Modul.**
 3. **Golden Sets von `test-rag-agent` und `test-lead-agent` auf ≥ 20 Fälle** mit Kategorien und Ausfall-Fällen (evals.md).
 4. **Ein echter Workflow end to end** statt nur synthetischer Daten; welcher, entscheidet der Nutzer.
-5. **Skill-Entwurf installieren**, sobald der Nutzer ihn freigibt (`setup-entwurf/build-agent/` → `~/.claude/skills/build-agent/`).
+
+## Skill installieren
+Der Entwurf `setup-entwurf/build-agent/` ist seit 2026-12-05 nach `~/.claude/skills/build-agent/` installiert (eigenes lokales Git dort). Beim nächsten Update Dateien kopieren, aber `learnings/inbox.md` zusammenführen: Die installierte Inbox enthält Einträge anderer Projekte, die nicht in dieses öffentliche Repo gehören.
 
 ## Offene Harness-Issues
 #10–#14 und #16 (API-Gegenlauf, Inbox-Freigabe, zweite Guardrail-Schicht, Node-Evals, Live-Konnektoren, Branch-Schutz).
