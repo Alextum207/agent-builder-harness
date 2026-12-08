@@ -9,6 +9,6 @@ kontext: wissens-agent
 muster: Agentic RAG mit Adaptive-Router – ob und wie oft gesucht wird, hängt von der Frage ab; Ablauf als Graph
 run_length: kurz
 autonomy_level: beobachten   # beantwortet nur Fragen, schreibt nichts
-guardrails: agent-guardrails 0.3.0
+guardrails: agent-guardrails 0.4.0
 brain: brain                 # OKF-Bundle, erzeugt mit company-brain/ingest.py
 ---

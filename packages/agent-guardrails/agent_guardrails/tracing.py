@@ -24,7 +24,7 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor, SpanExporter, SpanExportResult
 from opentelemetry.trace import Status, StatusCode
 
-from . import Policy, _text, load_policy
+from . import Policy, _text, cost_usd, load_policy
 
 
 def _iso(ns: int) -> str:
@@ -114,7 +114,7 @@ class TracingMiddleware(AgentMiddleware):
                 raise
             msgs = getattr(response, "result", None) or [response]
             u = getattr(msgs[-1], "usage_metadata", None) or {}
-            cost = (u.get("input_tokens", 0) * self.price["input"] + u.get("output_tokens", 0) * self.price["output"]) / 1e6
+            cost = cost_usd(msgs[-1], self.price)
             calls = [c["name"] for c in getattr(msgs[-1], "tool_calls", None) or []]
             span.set_attributes({"gen_ai.usage.input_tokens": u.get("input_tokens", 0),
                                  "gen_ai.usage.output_tokens": u.get("output_tokens", 0),

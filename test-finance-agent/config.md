@@ -11,7 +11,7 @@ muster: ReAct-Agent – welche Rechnungen und Korrekturen er nachschlagen muss, 
 run_length: lang
 compaction: {mode: clear, trigger_tokens: 60000, keep_messages: 6, exclude_tools: [erp_kreditor]}   # Evals setzen den Trigger künstlich niedrig
 autonomy_level: vorschlagen
-guardrails: agent-guardrails 0.3.0      # zentrales Paket, packages/agent-guardrails
+guardrails: agent-guardrails 0.4.0      # zentrales Paket, packages/agent-guardrails
 identity:
   agent_id: finance-recherche
   permissions:

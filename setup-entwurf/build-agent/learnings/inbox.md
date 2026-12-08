@@ -59,3 +59,21 @@ Format:
 - 2026-11-22 | kontext: tools | projekt: C:/Users/alexa/OneDrive/Dokumente/agent builder harness/test-lead-agent | stärke: regel
   Erkenntnis: `recursion_limit = max_steps × 3` reicht nicht mehr, sobald Middleware mit `before_agent`/`after_model`-Hooks dazukommt (jeder Hook ist ein Graph-Node): GraphRecursionError bei einem harmlosen Lead. Die echte Grenze setzt `ModelCallLimitMiddleware`; `recursion_limit` nur als Sicherheitsnetz (× 6).
   Ziel: reference (scaffold.md)
+- 2026-12-04 | kontext: kosten | projekt: C:/Users/alexa/OneDrive/Dokumente/agent builder harness/test-finance-agent | stärke: regel
+  Erkenntnis: Eval-Reports über `claude-cli` zeigten 0,00000 $ pro Lauf, weil Runner und Tracing Tokens × Preis rechneten und der Preis für die CLI auf 0 stand; die echten Kosten lagen in `response_metadata.cost_usd` → Beleg `test-finance-agent/evals/report-2026-11-22-k3-claude-cli-haiku.md` (alle Zeilen 0 $). Eine gemeinsame Funktion `agent_guardrails.cost_usd` für Tracing und Reports.
+  Ziel: reference (evals.md, schon eingetragen)
+- 2026-12-08 | kontext: tools | projekt: C:/Users/alexa/OneDrive/Dokumente/agent builder harness/packages/agent-guardrails | stärke: regel
+  Erkenntnis: `ToolRetryMiddleware` und `ModelRetryMiddleware` wiederholen mit dem Standard-`retry_on` auch unbekannte Exceptions. `retry_on` immer ausdrücklich auf vorübergehende Fehler setzen, nicht idempotente Schreib-Tools ausnehmen → LangChain-Doku „Built-in middleware“ (langchain>=1.3.16), abgerufen 2026-12-08.
+  Ziel: reference (runtime-safety.md, schon eingetragen)
+- 2026-12-08 | kontext: allgemein | projekt: C:/Users/alexa/OneDrive/Dokumente/agent builder harness/packages/agent-guardrails | stärke: regel
+  Erkenntnis: Ein LangGraph-Checkpoint ist kein Undo. Replay ab einem Checkpoint führt LLM-, Tool-Aufrufe und Interrupts erneut aus, `update_state` legt nur einen Zweig an; Wirkung im Fremdsystem bleibt → LangGraph-Doku „Time travel“, abgerufen 2026-12-08. Rückabwicklung braucht Gegenaktionen und Idempotenz.
+  Ziel: reference (runtime-safety.md, schon eingetragen)
+- 2026-12-08 | kontext: allgemein | projekt: C:/Users/alexa/OneDrive/Dokumente/agent builder harness/setup-entwurf/build-agent | stärke: regel
+  Erkenntnis: Code-Beispiele in Referenzen vor dem Eintragen ausführen. Der erste Circuit-Breaker-Entwurf hatte ein `raise` außerhalb von `except` und die Regel „nur technische Fehler zählen“ nur im Text; beides fiel erst im Test gegen ein Fake-Modell auf (n=1). Danach ins Guardrails-Paket verschoben, Tests in `test_guardrails.py` Abschnitt 9.
+  Ziel: ledger
+- 2026-12-08 | kontext: sicherheit | projekt: C:/Users/alexa/OneDrive/Dokumente/agent builder harness/packages/agent-guardrails | stärke: hinweis
+  Erkenntnis: PII-Regex um Geburtsdatum, Personalnummer (beide nur mit Schlüsselwort) und `[at]`/`[dot]`-Adressen ergänzt: Recall 0,63 → 0,95 bei Precision 1,00 auf 35 Fällen; 9 der Fälle (5 positiv, 4 negativ) vor der Änderung neu geschrieben, alle bestanden. Namen bleiben unerkannt (`pii-20`) → `evals/report-2026-12-08.md`. Selbst geschriebene Fälle, kein unabhängiger Datensatz.
+  Ziel: reference (security.md, schon eingetragen)
+- 2026-12-08 | kontext: wissen | projekt: C:/Users/alexa/OneDrive/Dokumente/agent builder harness/test-rag-agent | stärke: hinweis
+  Erkenntnis: STAIR (IBM, arXiv 2609.03874v2, Tabelle 4): Ein LLM ohne Training, das im Inhaltsverzeichnis den Abschnitt wählt (Claude Haiku 4.5), erreicht 45,6 % Recall@1 und liegt unter BM25 über Abschnitten (59,5 %); nur per LoRA pro Bestand feingetunt 82,6 %. Für RAG ohne Training heißt das: BM25 über Abschnitte vor Inhaltsverzeichnis-Navigation. Nur Retrieval, 18 Lehrbücher, LLM-Fragen; am eigenen Golden Set nicht gemessen.
+  Ziel: reference (clarify-and-pattern.md, schon eingetragen)

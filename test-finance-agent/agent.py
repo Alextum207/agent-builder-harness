@@ -27,6 +27,7 @@ from langgraph.types import Command
 import agent_guardrails as ag
 import tools
 from agent_guardrails.claude_cli import chat_model
+from agent_guardrails.faults import FaultInjectionMiddleware
 from agent_guardrails.tracing import TracingMiddleware, run_span, setup_tracing
 
 truststore.inject_into_ssl()
@@ -84,8 +85,9 @@ class CountingContextEditing(ContextEditingMiddleware):
         return super().wrap_model_call(request, counted)
 
 
-def build(trigger_tokens: int | None = None, keep_messages: int | None = None, mode: str | None = None):
-    """mode `clear`: alte Tool-Ergebnisse entfernen, Stammdaten ausgenommen (billigste Stufe, context.md).
+def build(trigger_tokens: int | None = None, keep_messages: int | None = None, mode: str | None = None, faults: dict | None = None):
+    """faults: nur für Evals, siehe agent_guardrails.faults.
+    mode `clear`: alte Tool-Ergebnisse entfernen, Stammdaten ausgenommen (billigste Stufe, context.md).
     mode `summarize`: Verlauf zusammenfassen (ersetzt Nachrichten dauerhaft)."""
     comp = CFG["compaction"]
     trigger, keep, mode = trigger_tokens or comp["trigger_tokens"], keep_messages or comp["keep_messages"], mode or comp["mode"]
@@ -109,6 +111,7 @@ def build(trigger_tokens: int | None = None, keep_messages: int | None = None, m
             HumanInTheLoopMiddleware(interrupt_on=approval),
             ag.GuardrailMiddleware(POLICY),
             ag.PermissionMiddleware(IDENTITY, tools.TOOL_SCOPES),
+            *([FaultInjectionMiddleware(faults)] if faults else []),   # zuletzt: Rechte und Guardrails laufen vorher
         ],
         checkpointer=InMemorySaver(),
     )
@@ -150,6 +153,7 @@ def run(question: str, decide=ask_human, agent=None) -> dict:
                                 "tool_calls": [{"name": c["name"], "args": json.loads(POLICY.mask(json.dumps(c["args"], ensure_ascii=False)))}
                                                for c in calls],
                                 "usage": getattr(msg, "usage_metadata", None),
+                                "cost_usd": ag.cost_usd(msg, PRICE) if msg.type == "ai" else 0,
                             }, ensure_ascii=False, default=str) + "\n")
             state = agent.get_state(config)
             if not state.interrupts:

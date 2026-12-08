@@ -1,6 +1,6 @@
 [project]
 name = "agent-guardrails"
-version = "0.3.0"
+version = "0.5.0"
 description = "Zentrale Guardrails und Rechte für die Agenten des Harness"
 requires-python = ">=3.13"
 dependencies = [

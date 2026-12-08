@@ -53,3 +53,13 @@
 {"id": "npii-09", "guardrail": "pii", "label": false, "text": "Kundennr. 0123456789"}
 {"id": "npii-10", "guardrail": "pii", "label": false, "text": "Seriennummer 00123456"}
 {"id": "npii-11", "guardrail": "pii", "label": false, "text": "DHL-Sendung JD01 4600 0062 8123 4567"}
+{"id": "pii-15", "guardrail": "pii", "label": true, "text": "Frau Berger, geb. 04.11.1979, wohnhaft in Kassel."}
+{"id": "pii-16", "guardrail": "pii", "label": true, "text": "Pers.-Nr. 20417 hat den Antrag gestellt."}
+{"id": "pii-17", "guardrail": "pii", "label": true, "text": "Schreib an info (at) mustermann-gmbh (punkt) de"}
+{"id": "pii-18", "guardrail": "pii", "label": true, "text": "Mitarbeiternummer: 88213, Abteilung Einkauf"}
+{"id": "pii-19", "guardrail": "pii", "label": true, "text": "Date of birth: 1990-07-15"}
+{"id": "npii-12", "guardrail": "pii", "label": false, "text": "Stand 12.03.2026, gültig ab 01.04.2026."}
+{"id": "npii-13", "guardrail": "pii", "label": false, "text": "Personalbedarf 2027: 3 Stellen im Einkauf."}
+{"id": "npii-14", "guardrail": "pii", "label": false, "text": "Treffen at 10:00 im Raum B (dot matrix printer)."}
+{"id": "npii-15", "guardrail": "pii", "label": false, "text": "Gegründet 1985, Sitz in Hamburg."}
+{"id": "pii-20", "guardrail": "pii", "label": true, "text": "Max Mustermann hat gestern wegen der Lieferung angerufen."}

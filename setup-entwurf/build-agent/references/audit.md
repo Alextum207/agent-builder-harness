@@ -63,6 +63,12 @@
 - `identity` in `config.md`: jedes Tool steht in `TOOL_SCOPES`, keine Rechte darüber hinaus; das Zielsystem setzt sie zusätzlich durch (read-only-Rolle/-Verbindung)
 - Zentrales Guardrails-Paket eingebunden, Version in `config.md` = geladene Version (`packages/agent-guardrails/evals/check_consumers.py`)
 - Ein Trace pro Lauf mit Span pro Model-/Tool-Aufruf; Logs feldweise maskiert (deploy.md, security.md)
+- Sechs Zuverlässigkeits-Schichten (SKILL.md): Jeder ID-, Betrags- oder Kontowert aus dem Modell wird im Code gegen das System geprüft; Ausgang „an Mensch“ mit Grund vorhanden
+- Golden Set ≥ 20 mit Kategorien, ≥ 3 Ausfall-Fälle mit `FaultInjectionMiddleware`; Kosten im Report > 0 bei bezahlten Modellen (`cost_usd`)
+- Laufzeit-Sicherungen (runtime-safety.md): `retry_on` ausdrücklich gesetzt, kein Auto-Retry für nicht idempotente Schreib-Tools; Circuit Breaker pro Zielsystem; Kill-Switch außerhalb des Agents und getestet; Gegenaktion für reversible Schreibaktionen
+- Betrieb (deploy.md „Rollout“): `agent_version` an jedem Span, feste Modell-IDs, Shadow oder Canary vor dem Wechsel, tägliche Kennzahlen ohne Bezug auf einzelne Beschäftigte
+- `ai_act` mit Rolle, Klasse und Begründung in `config.md`; KI-Hinweis bei Ausgaben an Personen (security.md)
+- API-Tools: Statuscodes übersetzt, Timeouts gesetzt, Pagination bis zum Ende, Idempotenz bei schreibenden Aufrufen (tools.md „Fremdsysteme per API“)
 
 ## Fix-Reihenfolge (Code vor Prompt)
 1. Tool-Pflichten und Freigaben im Code erzwingen.

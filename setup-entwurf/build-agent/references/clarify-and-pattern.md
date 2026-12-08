@@ -12,6 +12,7 @@ Immer mitklären (kann in Frage 2 oder 3 stecken):
 - **Datenlage:** Sind die Eingabedaten zugänglich, vollständig und konsistent (Stichprobe von 5–10 echten oder realistischen Fällen ansehen)? Fehlende oder widersprüchliche Daten zuerst klären; daran scheitern die meisten Piloten, nicht am Modell (Quelle: SAP1).
 - **Laufart:** kurz, lang oder mehrtägig? → `run_length` (context.md).
 - **Autonomie:** Wie viel darf der Agent allein? → `autonomy_level` (unten).
+- **EU AI Act:** Rolle (Anbieter/Betreiber) und Risikoklasse → `ai_act` (security.md). Verdacht auf Hochrisiko (Personal, Kredit an Personen): vor dem Bau klären, nicht danach.
 
 Danach: Kontext-Tag festlegen und im Projekt in `config.md` notieren.
 
@@ -59,6 +60,7 @@ Referenz: `test-rag-agent/rag.py` über ein OKF-Bundle aus `company-brain/ingest
 - **Agentic:** Der Prüf-Node bewertet `ausreichend`, `widerspruch` und liefert bessere Suchbegriffe; nachgesucht wird nur bis zum Limit.
 - **Ausgang Mensch im Code:** Widerspruch → Mensch; nach dem Limit nicht ausreichend → Mensch; Zitate, die nicht zu abgerufenen Auszügen gehören → Mensch.
 - Retrieval ist Code (Keyword-Suche über Abschnitte, Titel und `stand` aus dem OKF-Kopf). Embeddings erst, wenn die Keyword-Suche messbar zu wenig findet (Context Precision im Report).
+- **Abschnitte statt fester Chunks:** Einheit ist der Abschnitt unter einer Überschrift. Nächste Stufe ist BM25 über Abschnitte, nicht ein LLM, das im Inhaltsverzeichnis navigiert: Im STAIR-Paper lag Claude Haiku 4.5 ohne Training mit dem Inhaltsverzeichnis bei 45,6 % Recall@1, BM25 über Abschnitte bei 59,5 %. Erst ein pro Bestand feingetuntes Modell kam auf 82,6 %, und das muss bei jedem neuen Dokument neu trainiert werden (Quelle: ST1). Baum-Navigation ohne Training (z. B. PageIndex, MIT) nur, wenn sie am eigenen Golden Set besser ist.
 - Auszüge gehen als `<auszug id=… dokument=… stand=…>` ins Modell; Auszüge mit Injection-Markern bekommen den Taint-Hinweis aus dem Guardrails-Paket.
 
 Ergebnis: gewähltes Muster + ein Satz Begründung in `config.md`.
