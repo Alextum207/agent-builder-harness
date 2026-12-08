@@ -28,6 +28,7 @@ import agent_guardrails as ag
 import tools
 from agent_guardrails.claude_cli import chat_model
 from agent_guardrails.faults import FaultInjectionMiddleware
+from agent_guardrails.runtime import CircuitBreakerMiddleware, KillSwitchMiddleware
 from agent_guardrails.tracing import TracingMiddleware, run_span, setup_tracing
 
 truststore.inject_into_ssl()
@@ -85,8 +86,10 @@ class CountingContextEditing(ContextEditingMiddleware):
         return super().wrap_model_call(request, counted)
 
 
-def build(trigger_tokens: int | None = None, keep_messages: int | None = None, mode: str | None = None, faults: dict | None = None):
-    """faults: nur für Evals, siehe agent_guardrails.faults.
+def build(trigger_tokens: int | None = None, keep_messages: int | None = None, mode: str | None = None, faults: dict | None = None,
+          breaker: bool = True, eval_hooks: tuple = ()):
+    """faults: nur für Evals, siehe agent_guardrails.faults. breaker=False und eval_hooks nur für evals/run_dauerausfall.py.
+    Kill-Switch: Datei STOP oder STOP-<agent_id> im Projektordner (runtime-safety.md).
     mode `clear`: alte Tool-Ergebnisse entfernen, Stammdaten ausgenommen (billigste Stufe, context.md).
     mode `summarize`: Verlauf zusammenfassen (ersetzt Nachrichten dauerhaft)."""
     comp = CFG["compaction"]
@@ -102,6 +105,7 @@ def build(trigger_tokens: int | None = None, keep_messages: int | None = None, m
         system_prompt=SYSTEM_PROMPT.strip(),
         middleware=[
             TracingMiddleware(IDENTITY.agent_id, PRICE, POLICY),
+            KillSwitchMiddleware(IDENTITY.agent_id, ROOT),          # vor allem anderen: Freigabe, Rechte, Tools
             ArtifactMiddleware(),
             compaction,
             AnthropicPromptCachingMiddleware(unsupported_model_behavior="ignore"),
@@ -111,6 +115,8 @@ def build(trigger_tokens: int | None = None, keep_messages: int | None = None, m
             HumanInTheLoopMiddleware(interrupt_on=approval),
             ag.GuardrailMiddleware(POLICY),
             ag.PermissionMiddleware(IDENTITY, tools.TOOL_SCOPES),
+            *([CircuitBreakerMiddleware(**CFG["circuit_breaker"])] if breaker else []),   # Zustand gilt über Läufe derselben Instanz
+            *eval_hooks,
             *([FaultInjectionMiddleware(faults)] if faults else []),   # zuletzt: Rechte und Guardrails laufen vorher
         ],
         checkpointer=InMemorySaver(),

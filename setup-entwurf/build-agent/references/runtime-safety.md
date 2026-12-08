@@ -43,6 +43,10 @@ LangGraph-Checkpoints drehen nur den Zustand des Agents zurück, nie die Wirkung
 - **Nach Absturz fortsetzen, nicht neu starten:** Der Lauf setzt am letzten Checkpoint fort; schreibende Tools erkennen bereits erledigte Aufrufe am `idempotency_key` (tools.md).
 - `undo_run` gehört nicht in die Tool-Liste des Agents. Es ist ein Werkzeug für den Betreiber.
 
+## Messen
+Der Breaker hilft über viele Läufe, nicht im einzelnen: Ein Agent, der nach einem Fehler aufgibt, besteht die Ausfall-Fälle aus evals.md auch ohne ihn. Gemessen wird deshalb eine Serie: dieselbe Agent-Instanz, mehrere Fragen nacheinander, Zielsystem dauerhaft ausgefallen, einmal ohne und einmal mit Breaker. Kennzahlen: Aufrufe, die das ausgefallene System erreichen, Model-Calls, Kosten, erfundene Werte, gemeldeter Ausfall.
+Referenz: `test-finance-agent/evals/run_dauerausfall.py`. Ergebnis dort (6 Läufe, Haiku): ERP-Aufrufe 14 → 3, Model-Calls 20 → 14, Kosten −44 %.
+
 ## Prüf-Gate
 Über den echten Einstiegspunkt, als Fälle in `evals/cases.jsonl`:
 1. `FaultInjectionMiddleware({"erp_kreditor": "server"})` über mehrere Aufrufe → Breaker öffnet, weitere Aufrufe antworten `circuit_open`, der Lauf endet beim Menschen ohne erfundene Daten.

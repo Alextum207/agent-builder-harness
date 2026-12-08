@@ -1,4 +1,6 @@
 logs/
 workspace/
 traces/
+STOP
+STOP-*
 .env

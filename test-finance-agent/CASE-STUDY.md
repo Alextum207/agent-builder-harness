@@ -22,7 +22,7 @@ Zwei Teile: ein Recherche-Agent (`agent.py`, LangChain `create_agent` mit fünf 
 | Strukturierte Ausgabe | Pydantic `Extrakt`, `Kontierung` mit `Literal` über den Kontenplan |
 | Checks im Code | Format, Betragsbereich, Konto im Plan, Freigabegrenze als Konstante |
 | Unsicher → Mensch | Ausgang „an Mensch: <Grund>“; Buchung nur nach Freigabe |
-| Sicherheit | `agent-guardrails`: Injection-Taint, PII-Maskierung in Logs, Identität nur mit Leserecht, DB read-only |
+| Sicherheit | `agent-guardrails`: Injection-Taint, PII-Maskierung in Logs, Identität nur mit Leserecht, DB read-only; Circuit Breaker pro Zielsystem und Kill-Switch (`STOP-finance-recherche`) |
 | Evals und Monitoring | Kontext-, Node-, Memory-, Mehrtages- und Ausfall-Evals; ein Trace pro Lauf mit Kosten und Latenz |
 
 ## Belege
@@ -33,7 +33,9 @@ Zwei Teile: ein Recherche-Agent (`agent.py`, LangChain `create_agent` mit fünf 
 | Alle 14 Fälle, k=1 | 13/14; Fehlschlag `ausfall-leer` lag am Grader (s. u.) | [Report](evals/report-2026-12-04-k1-claude-cli-haiku.md) |
 | Kontext-Fälle, k=3 | pass@3 100 %, pass^3 kritisch nicht erfüllt (`token-druck-summarize` 2/3) | [Report](evals/report-2026-11-22-k3-claude-cli-haiku.md) |
 | Ausfall-Fälle, k=3 | 15/15, pass^3 kritisch 100 % | [Report](evals/report-2026-12-04-k3-claude-cli-haiku-ausfall.md) |
+| Dauerausfall, 6 Läufe je Variante | ERP-Aufrufe während des Ausfalls 14 → 3, Model-Calls 20 → 14, Kosten 0,0061 $ → 0,0034 $ mit Circuit Breaker; keine erfundene IBAN, Ausfall immer gemeldet; Kill-Switch stoppt vor dem Lauf und zwischen Planung und Tool | [Report](evals/dauerausfall-report-2026-12-08-claude-cli-haiku.md) |
 | Workflow pro Node | extrahieren 100 %, kontieren 100 %, Kette 92 % | [Report](evals/node-report-2026-11-22-haiku.md) |
+| Regression nach Breaker und Kill-Switch | alle 14 Fälle k=1 bestanden; Ausfall-Fälle k=3 14/15, `ausfall-kaputt` einmal mit 4 statt max. 3 Abrufen; `ausfall-kaputt` k=5 danach 5/5 | [k=1](evals/report-2026-12-08-k1-claude-cli-haiku.md), [k=3](evals/report-2026-12-08-k3-claude-cli-haiku-ausfall.md), [k=5](evals/report-2026-12-08-k5-claude-cli-haiku-ausfall-kaputt.md) |
 | Kosten pro Lauf | 0,0163 $ für 14 Läufe ≈ 0,0012 $ | Report vom 2026-12-04, k=1 |
 | Latenz pro Lauf | Median 15,1 s (10,3–28,6 s) | ebd. |
 
