@@ -11,6 +11,9 @@ muster: ReAct-Agent – welche Rechnungen und Korrekturen er nachschlagen muss, 
 run_length: lang
 compaction: {mode: clear, trigger_tokens: 60000, keep_messages: 6, exclude_tools: [erp_kreditor]}   # Evals setzen den Trigger künstlich niedrig
 autonomy_level: vorschlagen
+ai_act: {rolle: anbieter, klasse: minimal, begruendung: "interne Kreditoren-Recherche, keine Entscheidung über Personen"}
+circuit_breaker: {schwelle: 3, abkuehlen_s: 300}   # technische ERP-Fehler in Folge, runtime-safety.md
+kill_switch: Datei STOP oder STOP-finance-recherche im Projektordner; schaltet der Betreiber
 guardrails: agent-guardrails 0.4.0      # zentrales Paket, packages/agent-guardrails
 identity:
   agent_id: finance-recherche
