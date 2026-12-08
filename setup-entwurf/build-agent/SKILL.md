@@ -23,11 +23,11 @@ Checkliste kopieren und abhaken:
 - [ ] 2 Muster wählen     → references/clarify-and-pattern.md
 - [ ] 3 Scaffold          → references/scaffold.md
 - [ ] 4 Tools & Kontext   → references/tools.md, references/context.md (+ references/mcp.md, falls ein MCP-Server entsteht)
-- [ ] 5 Sicherheit        → references/security.md
+- [ ] 5 Sicherheit        → references/security.md (inkl. EU AI Act), references/runtime-safety.md
 - [ ] 6 Evals definieren  → references/evals.md   (vor jedem Prompt-Tuning)
 - [ ] 7 Kosten & Caching  → references/cost-and-caching.md
 - [ ] 8 Ausführen         → Evals laufen lassen, Ergebnis + ein Log zeigen
-- [ ] 9 Deploy            → references/deploy.md  (nur bei dauerhaftem Betrieb)
+- [ ] 9 Deploy            → references/deploy.md  (nur bei dauerhaftem Betrieb; inkl. Rollout und Monitoring)
 - [ ] 10 Retro            → references/retro.md   (immer; ohne RETRO.md ist der Build nicht fertig)
 - [ ] 11 Fallstudie       → references/case-study.md (immer; CASE-STUDY.md mit Zahlen aus dem Eval-Report)
 ```

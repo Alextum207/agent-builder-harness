@@ -12,6 +12,7 @@ Immer mitklären (kann in Frage 2 oder 3 stecken):
 - **Datenlage:** Sind die Eingabedaten zugänglich, vollständig und konsistent (Stichprobe von 5–10 echten oder realistischen Fällen ansehen)? Fehlende oder widersprüchliche Daten zuerst klären; daran scheitern die meisten Piloten, nicht am Modell (Quelle: SAP1).
 - **Laufart:** kurz, lang oder mehrtägig? → `run_length` (context.md).
 - **Autonomie:** Wie viel darf der Agent allein? → `autonomy_level` (unten).
+- **EU AI Act:** Rolle (Anbieter/Betreiber) und Risikoklasse → `ai_act` (security.md). Verdacht auf Hochrisiko (Personal, Kredit an Personen): vor dem Bau klären, nicht danach.
 
 Danach: Kontext-Tag festlegen und im Projekt in `config.md` notieren.
 
