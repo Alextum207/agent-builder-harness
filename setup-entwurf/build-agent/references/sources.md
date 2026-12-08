@@ -18,6 +18,11 @@ Kürzel werden in den Referenzen als „(Quelle: X)“ zitiert. Abgerufen 2026-1
 | EU1 | Verordnung (EU) 2024/1689 (AI Act), geändert durch VO (EU) 2026/1744 (Digital Omnibus) – https://eur-lex.europa.eu/eli/reg/2026/1744/oj/deu |
 | EU2 | Europäisches Parlament – Legislative Train „Digital Omnibus on AI“ (Stand 20.11.2026: Hochrisiko ab 02.12.2027 bzw. 02.08.2028, Frist Art. 50(2) bis 02.12.2026) – https://www.europarl.europa.eu/legislative-train/spotlight-Simplification%202024-2029/file-digital-omnibus-on-ai (2026-12-08) |
 | AIE1 | rohitg00/ai-engineering-from-scratch (MIT) – nur Themenliste für Lücken (Phase 15: Kill Switches, Circuit Breakers, Checkpoints and Rollback; Phase 17: Shadow, Canary, Progressive Deployment); Lektionen nicht als Beleg zitiert – https://github.com/rohitg00/ai-engineering-from-scratch (2026-12-08) |
+| T1 | sierra-research/tau-bench (MIT) – pass^k, simulierter Nutzer, Bewertung am Endzustand – https://github.com/sierra-research/tau-bench (2026-12-08) |
+| ST1 | Kumar et al. (IBM) – STAIR: Structure Aware Information Retriever, arXiv 2609.03874v2, Tabelle 4; nur Retrieval auf 18 Lehrbüchern mit LLM-erzeugten Fragen, keine End-to-End-Messung – https://arxiv.org/abs/2609.03874 (2026-12-08) |
+| PR1 | data-privacy-stack/presidio (MIT) – PII-Erkennung mit NER – https://github.com/data-privacy-stack/presidio (2026-12-08) |
+| RT1 | NVIDIA/garak (Apache-2.0), microsoft/PyRIT (MIT) – Red-Teaming – https://github.com/NVIDIA/garak , https://github.com/microsoft/PyRIT (2026-12-08) |
+| NG1 | NVIDIA-NeMo/Guardrails (Apache-2.0) – Kandidat für die zweite Guardrail-Schicht (Issue #12), noch nicht gemessen – https://github.com/NVIDIA-NeMo/Guardrails (2026-12-08) |
 | M1 | FastMCP – Tools – https://gofastmcp.com/servers/tools |
 | M2 | FastMCP – HTTP Deployment – https://gofastmcp.com/deployment/http |
 | A5 | Anthropic – Context editing – https://platform.claude.com/docs/en/build-with-claude/context-editing (abgerufen 2026-11-19) |

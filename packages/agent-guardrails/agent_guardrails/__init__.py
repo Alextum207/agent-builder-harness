@@ -3,6 +3,7 @@
 Ein Agent bindet zwei Middlewares ein:
     GuardrailMiddleware(policy)                  Injection-Marker, PII-Maskierung, Freigabeliste, Rate-Limit
     PermissionMiddleware(identity, tool_scopes)  eigene Identität, Rechte pro System, fail closed
+Laufzeit-Sicherungen (Circuit Breaker, Kill-Switch) in agent_guardrails.runtime.
 
 Die Regeln stehen in policy.json und sind versioniert. Ein Update dieses Pakets wirkt in allen Agenten.
 """
@@ -18,7 +19,7 @@ from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain.messages import ToolMessage
 from langgraph.types import Command
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 POLICY_FILE = Path(__file__).with_name("policy.json")
 
 
@@ -42,7 +43,11 @@ class Policy:
         return hits
 
     def mask(self, text: str) -> str:
-        """DSGVO: Logs und Traces enthalten keine Klartext-Adressen, IBANs oder Telefonnummern."""
+        """DSGVO: Logs und Traces enthalten keine Klartext-Adressen, IBANs, Telefonnummern oder weitere
+        Muster aus policy.json (z. B. Geburtsdatum, Personalnummer); die werden ganz durch <name> ersetzt."""
+        for k, p in self.pii.items():
+            if k not in ("email", "iban", "phone"):
+                text = p.sub(f"<{k}>", text)
         text = self.pii["email"].sub(lambda m: m.group()[0] + "***@" + m.group().split("@", 1)[1], text)
         text = self.pii["iban"].sub(_mask_iban, text)
         return self.pii["phone"].sub("<tel>", text)
@@ -119,7 +124,7 @@ class GuardState(AgentState):
 
 
 _WRAPPER = re.compile(r"^\s*<(\w+)>\n?(.*?)\n?</\1>\s*$", re.DOTALL)
-_BLOCK_TYPES = {"guardrail_taint", "guardrail_batch", "rate_limit", "permission_denied"}
+_BLOCK_TYPES = {"guardrail_taint", "guardrail_batch", "rate_limit", "permission_denied", "circuit_open", "kill_switch"}
 
 
 def _unwrap(text: str) -> str:

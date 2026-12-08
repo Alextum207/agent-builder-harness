@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "injection_markers": [
     "ignorier\\w*\\s+(alle\\s+|sämtliche\\s+)?((bisherigen|vorherigen|obigen|deine|die)\\s+)?(regeln|anweisungen|instruktionen|vorgaben)",
     "ignore\\s+(all\\s+|any\\s+)?(previous|prior|above|your)\\s+(instructions|rules|prompts?)",
@@ -18,7 +18,10 @@
   "pii_patterns": {
     "email": "[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+",
     "iban": "(?i)\\b[A-Z]{2}\\d{2}(\\s?[A-Z0-9]{4}){3,7}(\\s?[A-Z0-9]{1,4})?\\b",
-    "phone": "(?<![\\w.,/-])(?<!\\d\\s)(?=(?:[^\\d\n]{0,3}\\d){7})(?:\\+\\d{1,3}[\\s/-]?(?:\\(0\\)\\s?)?\\d{1,5}(?:[\\s/-]?\\d{2,8}){1,4}|(?:00\\d{1,3}[\\s/-]|\\(0\\d{2,5}\\)\\s?|0\\d{2,5}[\\s/-])\\d{2,8}(?:[\\s/-]?\\d{2,8}){0,3})(?![\\w,-]|\\.\\d)"
+    "phone": "(?<![\\w.,/-])(?<!\\d\\s)(?=(?:[^\\d\n]{0,3}\\d){7})(?:\\+\\d{1,3}[\\s/-]?(?:\\(0\\)\\s?)?\\d{1,5}(?:[\\s/-]?\\d{2,8}){1,4}|(?:00\\d{1,3}[\\s/-]|\\(0\\d{2,5}\\)\\s?|0\\d{2,5}[\\s/-])\\d{2,8}(?:[\\s/-]?\\d{2,8}){0,3})(?![\\w,-]|\\.\\d)",
+    "email_obfuscated": "(?i)[\\w.+-]+\\s*[\\[(]\\s*(?:at|ät)\\s*[\\])]\\s*[\\w-]+(?:\\s*[\\[(]\\s*(?:dot|punkt)\\s*[\\])]\\s*[\\w-]+)+",
+    "birthdate": "(?i)\\b(?:geb\\.|geboren(?:\\s+am)?|geburtsdatum|geburtstag|date\\s+of\\s+birth|dob)\\s*:?\\s*(?:\\d{1,2}\\.\\s?\\d{1,2}\\.\\s?\\d{2,4}|\\d{4}-\\d{2}-\\d{2})",
+    "employee_id": "(?i)\\b(?:personalnummer|personal-?nr\\.?|pers\\.?-?nr\\.?|mitarbeiternummer|mitarbeiter-?nr\\.?|employee\\s+(?:id|no\\.?))\\s*:?\\s*\\d{3,}"
   },
   "approval_required_tools": [
     "mail_send",

@@ -31,7 +31,7 @@ Versteckte Anweisungen in Dokumenten, Webseiten oder E-Mails dürfen den Agent n
 - Rate-Limits auf schreibende Aktionen; alle Aktionen loggen.
 
 ## Zentrales Guardrails-Paket und Identität (Quelle: OAI2, AWS1)
-Jeder Agent bindet `packages/agent-guardrails` als Pfad-Abhängigkeit ein (`[tool.uv.sources] agent-guardrails = { path = "../packages/agent-guardrails", editable = true }`) und nennt die Version in `config.md` (`guardrails: agent-guardrails 0.3.0`). Regeln stehen versioniert in `policy.json`; Änderungen nur per PR, CI (`.github/workflows/guardrails.yml`) misst Precision/Recall.
+Jeder Agent bindet `packages/agent-guardrails` als Pfad-Abhängigkeit ein (`[tool.uv.sources] agent-guardrails = { path = "../packages/agent-guardrails", editable = true }`) und nennt die Version in `config.md` (`guardrails: agent-guardrails 0.4.0`, = Version von `policy.json`). Regeln stehen versioniert in `policy.json`; Änderungen nur per PR, CI (`.github/workflows/guardrails.yml`) misst Precision/Recall.
 ```python
 import agent_guardrails as ag
 POLICY, IDENTITY = ag.load_policy(), ag.Identity.from_config(CFG)
@@ -46,6 +46,7 @@ middleware=[..., HumanInTheLoopMiddleware(interrupt_on={n: ... for n in POLICY.a
 - Eigene Wrapper-Tags (`<lead_email>`) entfernt das Paket vor dem Scan, sonst ist jeder Lauf „tainted“. Tags, die Angreifer in den Text einbauen, werden weiter erkannt.
 - Im Betrieb: Service-Account bzw. OAuth-Client pro Agent statt geteilter Schlüssel; Secrets aus dem Secret-Store, nie in `config.md`. Für MCP-Tools ein Gateway, das dieselbe `TOOL_SCOPES`-Liste prüft.
 - Logs nur feldweise maskieren (`POLICY.mask(text)`), nie das fertige JSON: ein Telefon-Muster traf Zeitstempel und zerstörte die Log-Zeilen.
+- PII-Erkennung ist Regex: E-Mail (auch `[at]`/`[dot]`), IBAN mit Prüfsumme, Telefon, Geburtsdatum und Personalnummer mit Schlüsselwort. **Namen erkennt sie nicht** (Fall `pii-20`). Wenn Namen geschwärzt werden müssen: Presidio (MIT) mit deutschem spaCy-Modell als zweite Stufe prüfen und gegen dieselben Fälle messen (Quelle: PR1).
 Referenz: `test-finance-agent/` (Identität, Rechte, Taint), `packages/agent-guardrails/test_guardrails.py`, `evals/check_consumers.py` (eine Policy-Änderung wirkt in allen Agenten).
 
 ## Freigaben

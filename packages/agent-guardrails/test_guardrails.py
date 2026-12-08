@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Annotated
 
 from langchain.agents import create_agent
+from langchain.agents.middleware import AgentMiddleware
 from langchain.messages import AIMessage, ToolMessage
 from langchain.tools import tool
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
@@ -27,6 +28,8 @@ assert P.mask("de89 3704 0044 0532 0130 00") == "de89****00" and P.pii_hits("AT6
 assert "iban" not in P.pii_hits("JD01 4600 0062 8123 4567") and not P.pii_hits("DE89 3704 0044 0532 0130 01")
 assert P.mask("+49 (0)89 1234567 / +43 1 5123456") == "<tel> / <tel>"
 assert not P.pii_hits("Kundennr. 0123456789, Seriennummer 00123456")
+assert P.mask("geb. 04.11.1979, Pers.-Nr. 20417, anna [at] beispiel [dot] de") == "<birthdate>, <employee_id>, <email_obfuscated>"
+assert not P.pii_hits("Stand 12.03.2026, Personalbedarf 3 Stellen, gegründet 1985")
 
 CALLS = []
 
@@ -190,5 +193,48 @@ try:
     raise AssertionError("unbekannte Fehlerart akzeptiert")
 except AssertionError as e:
     assert "unbekannte Fehlerart" in str(e), e
+
+# 9 Laufzeit-Sicherungen: Breaker öffnet nach technischen Fehlern, fachliche zählen nicht; Kill-Switch stoppt
+from agent_guardrails.runtime import CircuitBreakerMiddleware, KillSwitchMiddleware
+
+def mit(mw, faults, script, tools=(erp_lesen,)):
+    CALLS.clear()
+    extra = [FaultInjectionMiddleware(faults)] if faults else []
+    return create_agent(model=Fake(messages=iter(script)), tools=list(tools), middleware=[*mw, *extra]).invoke(
+        {"messages": [("user", "x")]})
+
+cb = CircuitBreakerMiddleware(schwelle=3)
+out = mit([cb], {"erp_lesen": "server"}, [tc("erp_lesen", i) for i in range(1, 6)] + [AIMessage(content="an Mensch")])
+types = [json.loads(m.content)["error_type"] for m in out["messages"] if m.type == "tool"]
+assert types == ["upstream_error"] * 3 + ["circuit_open"] * 2, types
+cb = CircuitBreakerMiddleware(schwelle=2)
+mit([cb], {"erp_lesen": "auth"}, [tc("erp_lesen", 1), tc("erp_lesen", 2), tc("erp_lesen", 3), AIMessage(content="x")])
+assert not cb.offen_bis and cb.fehler["erp"] == 0, (cb.fehler, cb.offen_bis)
+cb = CircuitBreakerMiddleware(schwelle=2)
+mit([cb], {"erp_lesen": ("server", 1)}, [tc("erp_lesen", 1), tc("erp_lesen", 2), AIMessage(content="x")])
+assert cb.fehler["erp"] == 0 and CALLS == [("lesen", "R1")], (cb.fehler, CALLS)   # Erfolg setzt zurück
+cb = CircuitBreakerMiddleware(schwelle=5)
+try:
+    mit([cb], {"erp_lesen": "exception"}, [tc("erp_lesen", 1), AIMessage(content="x")])
+    raise AssertionError("Exception verschluckt")
+except TimeoutError:
+    assert cb.fehler["erp"] == 1
+
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+    ks = KillSwitchMiddleware("finance", d)
+    (Path(d) / "STOP-finance").write_text("x")
+    out = mit([ks], None, [tc("erp_lesen", 1), AIMessage(content="fertig")])
+    assert not any(m.type == "tool" for m in out["messages"]) and "Kill-Switch" in out["messages"][-1].text, out
+    (Path(d) / "STOP-finance").unlink()
+
+    class Umlegen(AgentMiddleware):            # Schalter fällt zwischen Planung und Ausführung
+        def after_model(self, state, runtime):
+            (Path(d) / "STOP").write_text("x")
+    out = mit([KillSwitchMiddleware("finance", d), Umlegen()], None, [tc("erp_buchung_anlegen", 1), AIMessage(content="x")],
+              tools=(erp_buchung_anlegen,))
+    assert not CALLS and tool_results(out)["erp_buchung_anlegen"]["error_type"] == "kill_switch", (CALLS, out)
+    (Path(d) / "STOP").unlink()
+    out = mit([KillSwitchMiddleware("finance", d)], None, [tc("erp_lesen", 1), AIMessage(content="fertig")])
+    assert CALLS == [("lesen", "R1")]
 
 print(f"ok (policy {P.version})")

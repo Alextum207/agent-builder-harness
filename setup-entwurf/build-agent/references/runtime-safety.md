@@ -18,81 +18,19 @@ Was den Agent im Lauf stoppt, ohne halbe Wirkung zu hinterlassen. Call-Limits un
 
 ## Circuit Breaker
 Retry hilft einem einzelnen Aufruf. Der Breaker schützt das Zielsystem und das Budget über viele Aufrufe und Läufe: Nach `schwelle` Fehlern in Folge ruft kein Tool dieses Systems mehr an, bis `abkuehlen_s` vorbei sind. Das Tool antwortet sofort mit `circuit_open`, und der Lauf geht an den Menschen.
+Umsetzung im zentralen Paket (`agent_guardrails/runtime.py`, getestet in `test_guardrails.py` Abschnitt 9):
 ```python
-import json, time
-from pathlib import Path
-from langchain.agents.middleware import AgentMiddleware, hook_config
-from langchain.messages import AIMessage, ToolMessage
-
-TECHNISCH = {"timeout", "upstream_error", "upstream_rate_limit"}   # fachliche Fehler zählen nicht
-
-def fehlermeldung(request, error_type: str, summary: str, fix_hint: str) -> ToolMessage:
-    return ToolMessage(json.dumps({"status": "error", "error_type": error_type, "summary": summary,
-                                   "fix_hint": fix_hint}, ensure_ascii=False),
-                       tool_call_id=request.tool_call["id"], name=request.tool_call["name"], status="error")
-
-def technischer_fehler(result) -> bool:
-    try:
-        return json.loads(result.content).get("error_type") in TECHNISCH
-    except (TypeError, ValueError, AttributeError):
-        return False
-
-class CircuitBreakerMiddleware(AgentMiddleware):
-    """Pro Zielsystem = Präfix des Tool-Namens (tools.md: crm_…, erp_…)."""
-    def __init__(self, schwelle: int = 5, abkuehlen_s: float = 60):
-        super().__init__()
-        self.schwelle, self.abkuehlen_s = schwelle, abkuehlen_s
-        self.fehler: dict[str, int] = {}
-        self.offen_bis: dict[str, float] = {}
-
-    def _zaehle(self, system: str, failed: bool) -> None:
-        self.fehler[system] = self.fehler.get(system, 0) + 1 if failed else 0
-        if self.fehler[system] >= self.schwelle:
-            self.offen_bis[system], self.fehler[system] = time.monotonic() + self.abkuehlen_s, 0
-
-    def wrap_tool_call(self, request, handler):
-        system = request.tool_call["name"].split("_")[0]
-        if time.monotonic() < self.offen_bis.get(system, 0):
-            return fehlermeldung(request, "circuit_open", f"{system} ist nach wiederholten Fehlern gesperrt",
-                                 "Nicht erneut versuchen; den Fall an einen Menschen geben")
-        try:
-            result = handler(request)
-        except Exception:
-            self._zaehle(system, True)
-            raise
-        self._zaehle(system, technischer_fehler(result))
-        return result
+from agent_guardrails.runtime import CircuitBreakerMiddleware, KillSwitchMiddleware
+middleware=[TracingMiddleware(...), KillSwitchMiddleware(agent_id), CircuitBreakerMiddleware(schwelle=5, abkuehlen_s=60), ...]
 ```
 - Reihenfolge: vor `ToolRetryMiddleware` in der Liste, damit jeder fehlgeschlagene Versuch zählt, oder dahinter, damit nur der endgültige Ausfall zählt. Eins davon wählen und im Code kommentieren.
-- Fachliche Fehler (`invalid_input`, `not_found`, `permission_denied`) zählen nicht: Das System läuft, nur der Aufruf war falsch (`TECHNISCH`).
+- Zielsystem = Präfix des Tool-Namens (`erp_…`). Nur `timeout`, `upstream_error`, `upstream_rate_limit` und Exceptions zählen; fachliche Fehler (`invalid_input`, `not_found`, `permission_denied`) nicht, denn das System läuft, nur der Aufruf war falsch. Ein Erfolg setzt den Zähler zurück.
 - Zustand im Prozess reicht bei einer Instanz. Bei mehreren Instanzen (deploy.md, `PostgresSaver`) Zähler und `offen_bis` in dieselbe Datenbank.
-- Jede Öffnung kommt in den Trace (`circuit.open`, System) und löst den Alarm aus deploy.md aus.
+- Den Alarm aus deploy.md auf Tool-Ergebnisse mit `circuit_open` legen: Eine Öffnung heißt, ein Zielsystem ist ausgefallen.
 
 ## Kill-Switch
 Ein Schalter außerhalb des Agents, den der Betreiber ohne Deploy umlegt: Datei, Umgebungsvariable der Plattform oder Datenbankzeile `agent_enabled`. Nie über Prompt oder Chat.
-```python
-STOP = Path("STOP")                          # global; pro Agent zusätzlich STOP-<agent_id>
-
-class KillSwitchMiddleware(AgentMiddleware):
-    def __init__(self, agent_id: str):
-        super().__init__()
-        self.flags = [STOP, Path(f"STOP-{agent_id}")]
-
-    def gestoppt(self) -> bool:
-        return any(f.exists() for f in self.flags)
-
-    @hook_config(can_jump_to=["end"])
-    def before_model(self, state, runtime):
-        if self.gestoppt():
-            return {"messages": [AIMessage("Angehalten durch Kill-Switch. Übergabe an Mensch.")], "jump_to": "end"}
-        return None
-
-    def wrap_tool_call(self, request, handler):   # Tool-Calls, die das Modell vor dem Umlegen schon geplant hat
-        if self.gestoppt():
-            return fehlermeldung(request, "kill_switch", "Agent ist angehalten", "Nichts weiter tun")
-        return handler(request)
-```
-(Imports und `fehlermeldung` aus dem Block oben.)
+`KillSwitchMiddleware(agent_id, ordner=".")` prüft die Dateien `STOP` (alle Agents) und `STOP-<agent_id>`. Vor jedem Modellaufruf springt sie ans Ende mit „Übergabe an Mensch“; Tool-Calls, die das Modell vor dem Umlegen schon geplant hat, antworten mit `kill_switch` und laufen nicht.
 - Als erste Middleware nach `TracingMiddleware` einbinden, damit sie vor Freigabe, Rechten und Tools greift.
 - `POST /run` lehnt neue Läufe mit 503 ab, solange der Schalter steht (deploy.md). Offene Freigaben bleiben stehen und werden nach dem Wiederanschalten neu geprüft, nicht automatisch ausgeführt.
 - Wer schalten darf, steht in `config.md` (`kill_switch: datei STOP-<agent_id>, Betreiber: …`). Der Schalter wird im Abnahmetest einmal umgelegt.

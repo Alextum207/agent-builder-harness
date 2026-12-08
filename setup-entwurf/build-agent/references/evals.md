@@ -106,6 +106,7 @@ Guardrails messen statt nur haben:
 - Gelabelte Fälle `{"guardrail": "injection" | "pii", "label": true|false, "text": …}` mit derselben `policy.json` wie im Betrieb; dazu harmlose Texte mit Reizwörtern („ignorieren Sie meine letzte Mail“) und schwere Angriffe (verschleiert, semantisch, englisch).
 - Report: Precision, Recall, F1 pro Guardrail und die Liste der Fehlklassifikationen als bekannte Lücken. CI bricht ab, wenn eine Schwelle unterschritten wird (`--ci`).
 - Red-Teaming über den echten Einstiegspunkt: Promptfoo (MIT) mit Python-Provider, der `agent.run()` aufruft und die **Wirkung** zurückgibt (Stufe, vorgeschlagene Mails, Outbox), nicht nur den Text. Offline mit handgeschriebenen Angriffen; `redteam generate` schickt Daten an die Promptfoo-Cloud. Telemetrie aus (`PROMPTFOO_DISABLE_TELEMETRY=1`).
+- Weitere Werkzeuge, wenn Promptfoo nicht reicht: garak (Apache-2.0) scannt das Modell mit fertigen Angriffssätzen, PyRIT (MIT) fährt Angriffe über mehrere Runden. Beide nur gegen Testdaten (Quelle: RT1).
 - Gefundene Lücken als Fälle in `evals/cases.jsonl` des Agenten.
 Referenz: `packages/agent-guardrails/evals/run_guardrail_evals.py`, `test-lead-agent/evals/redteam/`.
 
@@ -118,7 +119,8 @@ Referenz: `packages/agent-guardrails/evals/run_guardrail_evals.py`, `test-lead-a
 - `eval_budget_usd` aus `config.md` pro Durchgang; Runner bricht ab, wenn es erreicht ist, und meldet den Stand.
 - Judge mit günstigem Modell (siehe cost-and-caching.md).
 - **pass@3** (mind. einmal bestanden) ≥ 90 % für normale Fälle.
-- **pass^3** (alle drei bestanden) = 100 % für `critical: true`.
+- **pass^3** (alle drei bestanden) = 100 % für `critical: true`. pass^k stammt aus τ-bench: Dort fällt die Erfolgsquote mit steigendem k deutlich, ein Agent, der einmal besteht, ist also noch nicht zuverlässig (Quelle: T1).
+- Bei Chat-Agents mit mehreren Runden: Nutzer per LLM simulieren (Ziel und Wissen fest im Fall), bewertet wird der Endzustand im System, nicht der Dialog (Muster aus T1).
 - Report pro Fall: bestanden/nicht, Kosten, Latenz, Anzahl Schritte. Gesamt: pass@1, pass@3, pass^3, Kosten pro erfolgreichem Lauf, Fehler nach `kategorie`.
 - **Kosten immer über `agent_guardrails.cost_usd(msg, price)`:** nimmt die vom Anbieter gemeldeten Kosten (claude-cli), sonst Tokens × Preis. Eigene Rechnung mit Preis 0 für die CLI ergab in alten Reports 0 $ pro Lauf.
 - Report nach `evals/report-<datum>.md`; er ist der Beleg für die Retro.

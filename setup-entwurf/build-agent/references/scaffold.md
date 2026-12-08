@@ -43,7 +43,7 @@ run_length: kurz             # kurz/lang/mehrtägig, siehe context.md
 autonomy_level: vorschlagen  # beobachten/vorschlagen/ausführen/autonom, siehe clarify-and-pattern.md
 ai_act: {rolle: anbieter, klasse: minimal, begruendung: "..."}   # security.md
 kill_switch: STOP-lead-qualification   # Datei; wer schalten darf: ..., runtime-safety.md
-guardrails: agent-guardrails 0.3.0   # Version des zentralen Pakets, security.md
+guardrails: agent-guardrails 0.4.0   # Version des zentralen Pakets, security.md
 identity:                    # eigene Identität und Rechte, security.md
   agent_id: lead-qualification
   permissions: {crm: [read, write], mail: [write]}
